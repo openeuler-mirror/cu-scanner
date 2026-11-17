@@ -89,7 +89,7 @@ impl DatabaseManager {
         cves: &[Cve],
         rpminfo_tests: &[RpmInfoTest],
         rpminfo_objects: &[RpmInfoObject],
-        rpminfo_states: &Vec<RpmInfoState>,
+        rpminfo_states: &[RpmInfoState],
     ) -> Result<(), DatabaseError> {
         info!("正在保存OVAL定义到数据库: {}", definition.id);
         debug!(
