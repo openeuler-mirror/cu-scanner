@@ -48,21 +48,24 @@ pub async fn csaf_to_oval_with_db_counter(
 
     let mut id_generator = DatabaseIdGenerator::new(db_manager, counter_id, initial_counter);
 
+    let first_vulnerability = csaf
+        .vulnerabilities
+        .first()
+        .ok_or("CSAF document has no vulnerabilities")?;
+
     let mut definations = oval::Definitions::new();
     let mut defination = Definition::new();
 
     // 为定义生成唯一ID
-    if !csaf.vulnerabilities.is_empty() {
-        let definition_id = id_generator
-            .generate_definition_id_for_cve(&csaf.vulnerabilities[0].cve)
-            .await?;
-        defination.id = definition_id.clone();
-        info!("为定义生成ID: {}", definition_id);
-    }
+    let definition_id = id_generator
+        .generate_definition_id_for_cve(&first_vulnerability.cve)
+        .await?;
+    defination.id = definition_id.clone();
+    info!("为定义生成ID: {}", definition_id);
 
     fill_definition(csaf, &mut defination)?;
     let (criteria, info_tests, info_objects, info_states) =
-        build_oval_criteria(&csaf.vulnerabilities[0], &mut id_generator).await?;
+        build_oval_criteria(first_vulnerability, &mut id_generator).await?;
     defination.criteria = criteria;
     definations.items.push(defination);
     oval.definitions = definations; // 修复：将定义列表赋值给OVAL对象
