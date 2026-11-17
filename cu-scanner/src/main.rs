@@ -187,7 +187,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
                 // 只处理.json文件
                 if path.extension().and_then(|s| s.to_str()) == Some("json") {
-                    let file_name = path.file_name().unwrap().to_str().unwrap();
+                    let Some(file_name) = path.file_name().and_then(|name| name.to_str()) else {
+                        log::warn!("无法解析文件名，跳过: {:?}", path);
+                        continue;
+                    };
                     log::info!("发现CSAF文件: {}", file_name);
 
                     // 从文件名提取OVAL ID
@@ -215,7 +218,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         log::info!("OVAL定义 {} 不存在，开始处理文件", oval_id);
 
                         // 读取并转换CSAF文件
-                        match CSAF::from_file(path.to_str().unwrap()) {
+                        let Some(path_str) = path.to_str() else {
+                            log::warn!("路径不是有效 UTF-8，跳过: {:?}", path);
+                            continue;
+                        };
+                        match CSAF::from_file(path_str) {
                             Ok(csaf) => {
                                 log::info!("CSAF文件加载成功: {}", csaf.document.title);
 
@@ -397,12 +404,10 @@ pub async fn fetch_csaf_from_network(config: &AppConfig) -> Result<(), Box<dyn s
     log::info!("从网络获取CSAF文件");
 
     // 检查配置文件中是否有csaf_url配置
-    if config.csaf_url.is_none() {
+    let Some(csaf_url) = config.csaf_url.as_ref() else {
         log::error!("配置文件中未找到csaf_url配置，无法从网络获取CSAF文件");
         return Ok(());
-    }
-
-    let csaf_url = config.csaf_url.as_ref().unwrap();
+    };
     log::info!("CSAF索引URL: {}", csaf_url.url);
 
     // 从URL中提取基础URL（去掉index.txt部分）
