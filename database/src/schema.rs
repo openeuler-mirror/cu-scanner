@@ -209,7 +209,7 @@ impl DatabaseManager {
                 "openEuler",
                 "24.03",
                 "openeuler-release",
-                "/etc/openeulr-release",
+                "/etc/openeuler-release",
                 "^openEuler",
                 "oe2403",
                 "openEuler 24.03 LTS",
