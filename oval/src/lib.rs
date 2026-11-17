@@ -234,9 +234,8 @@ impl OvalDefinitions {
             self.definitions.items.iter().map(|d| d.id.clone()).collect();
 
         for def in other.definitions.items {
-            if !existing_def_ids.contains(&def.id) {
+            if existing_def_ids.insert(def.id.clone()) {
                 debug!("添加新的 definition: {}", def.id);
-                existing_def_ids.insert(def.id.clone());
                 self.definitions.items.push(def);
             } else {
                 debug!("跳过重复的 definition: {}", def.id);
@@ -248,9 +247,8 @@ impl OvalDefinitions {
             self.tests.rpminfo_tests.iter().map(|t| t.id.clone()).collect();
 
         for test in other.tests.rpminfo_tests {
-            if !existing_test_ids.contains(&test.id) {
+            if existing_test_ids.insert(test.id.clone()) {
                 debug!("添加新的 rpminfo_test: {}", test.id);
-                existing_test_ids.insert(test.id.clone());
                 self.tests.rpminfo_tests.push(test);
             } else {
                 debug!("跳过重复的 rpminfo_test: {}", test.id);
@@ -262,9 +260,8 @@ impl OvalDefinitions {
             self.tests.rpmverifyfile_tests.iter().map(|t| t.id.clone()).collect();
 
         for test in other.tests.rpmverifyfile_tests {
-            if !existing_verify_test_ids.contains(&test.id) {
+            if existing_verify_test_ids.insert(test.id.clone()) {
                 debug!("添加新的 rpmverifyfile_test: {}", test.id);
-                existing_verify_test_ids.insert(test.id.clone());
                 self.tests.rpmverifyfile_tests.push(test);
             } else {
                 debug!("跳过重复的 rpmverifyfile_test: {}", test.id);
@@ -276,9 +273,8 @@ impl OvalDefinitions {
             self.objects.rpm_info_objects.iter().map(|o| o.id.clone()).collect();
 
         for obj in other.objects.rpm_info_objects {
-            if !existing_obj_ids.contains(&obj.id) {
+            if existing_obj_ids.insert(obj.id.clone()) {
                 debug!("添加新的 rpminfo_object: {}", obj.id);
-                existing_obj_ids.insert(obj.id.clone());
                 self.objects.rpm_info_objects.push(obj);
             } else {
                 debug!("跳过重复的 rpminfo_object: {}", obj.id);
@@ -290,9 +286,8 @@ impl OvalDefinitions {
             self.objects.rpmverifyfile_objects.iter().map(|o| o.id.clone()).collect();
 
         for obj in other.objects.rpmverifyfile_objects {
-            if !existing_verify_obj_ids.contains(&obj.id) {
+            if existing_verify_obj_ids.insert(obj.id.clone()) {
                 debug!("添加新的 rpmverifyfile_object: {}", obj.id);
-                existing_verify_obj_ids.insert(obj.id.clone());
                 self.objects.rpmverifyfile_objects.push(obj);
             } else {
                 debug!("跳过重复的 rpmverifyfile_object: {}", obj.id);
@@ -310,9 +305,8 @@ impl OvalDefinitions {
             let mut merged_states = self.states.rpminfo_states.take().unwrap_or_default();
 
             for state in other_states {
-                if !existing_state_ids.contains(&state.id) {
+                if existing_state_ids.insert(state.id.clone()) {
                     debug!("添加新的 rpminfo_state: {}", state.id);
-                    existing_state_ids.insert(state.id.clone());
                     merged_states.push(state);
                 } else {
                     debug!("跳过重复的 rpminfo_state: {}", state.id);
@@ -333,9 +327,8 @@ impl OvalDefinitions {
             let mut merged_verify_states = self.states.rpmverifyfile_states.take().unwrap_or_default();
 
             for state in other_verify_states {
-                if !existing_verify_state_ids.contains(&state.id) {
+                if existing_verify_state_ids.insert(state.id.clone()) {
                     debug!("添加新的 rpmverifyfile_state: {}", state.id);
-                    existing_verify_state_ids.insert(state.id.clone());
                     merged_verify_states.push(state);
                 } else {
                     debug!("跳过重复的 rpmverifyfile_state: {}", state.id);
