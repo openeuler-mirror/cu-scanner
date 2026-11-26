@@ -464,9 +464,9 @@ impl CSAF {
     /// # 返回值
     ///
     /// 返回Result<()>，成功时返回()，失败时包含错误信息
-    pub fn to_file(self, path: &str) -> Result<()> {
+    pub fn to_file(&self, path: &str) -> Result<()> {
         info!("将CSAF数据保存到文件: {}", path);
-        let data = serde_json::to_string_pretty(&self)?;
+        let data = serde_json::to_string_pretty(self)?;
         if let Err(e) = std::fs::write(path, &data) {
             error!("保存CSAF数据到文件失败: {}", e);
             return Err(e.into());
