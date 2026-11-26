@@ -26,14 +26,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let sa_info = self.row_to_sa_info(&row);
-            debug!("成功查询到安全公告信息，ID: {}", id);
-            Ok(Some(sa_info))
-        } else {
-            debug!("未找到安全公告信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_sa_info(&row)))
     }
 
     /// 根据 SA ID 获取安全公告信息
@@ -45,14 +38,7 @@ impl CsafQuery {
             &[&sa_id]
         ).await?;
 
-        if let Some(row) = row {
-            let sa_info = self.row_to_sa_info(&row);
-            debug!("成功查询到安全公告信息，SA ID: {}", sa_id);
-            Ok(Some(sa_info))
-        } else {
-            debug!("未找到安全公告信息，SA ID: {}", sa_id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_sa_info(&row)))
     }
 
     /// 获取所有安全公告信息
@@ -120,14 +106,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let cve_info = self.row_to_cve_info(&row);
-            debug!("成功查询到 CVE 信息，ID: {}", id);
-            Ok(Some(cve_info))
-        } else {
-            debug!("未找到 CVE 信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_cve_info(&row)))
     }
 
     /// 根据 CVE ID 获取 CVE 信息
@@ -142,14 +121,7 @@ impl CsafQuery {
             &[&cve_id]
         ).await?;
 
-        if let Some(row) = row {
-            let cve_info = self.row_to_cve_info(&row);
-            debug!("成功查询到 CVE 信息，CVE ID: {}", cve_id);
-            Ok(Some(cve_info))
-        } else {
-            debug!("未找到 CVE 信息，CVE ID: {}", cve_id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_cve_info(&row)))
     }
 
     /// 获取所有 CVE 信息
@@ -179,14 +151,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let os_version_map = self.row_to_os_version_map(&row);
-            debug!("成功查询到 OS 版本映射信息，ID: {}", id);
-            Ok(Some(os_version_map))
-        } else {
-            debug!("未找到 OS 版本映射信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_os_version_map(&row)))
     }
 
     /// 根据 OS 版本获取 OS 版本映射信息
@@ -201,14 +166,7 @@ impl CsafQuery {
             &[&os_version]
         ).await?;
 
-        if let Some(row) = row {
-            let os_version_map = self.row_to_os_version_map(&row);
-            debug!("成功查询到 OS 版本映射信息，OS 版本: {}", os_version);
-            Ok(Some(os_version_map))
-        } else {
-            debug!("未找到 OS 版本映射信息，OS 版本: {}", os_version);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_os_version_map(&row)))
     }
 
     /// 获取所有 OS 版本映射信息
@@ -251,20 +209,7 @@ impl CsafQuery {
             )
             .await?;
 
-        if let Some(row) = row {
-            let sa_cve = self.row_to_sa_cve(&row);
-            debug!(
-                "成功查询到 SA 与 CVE 关联信息，SA ID: {}, CVE ID: {}",
-                sa_id, cve_id
-            );
-            Ok(Some(sa_cve))
-        } else {
-            debug!(
-                "未找到 SA 与 CVE 关联信息，SA ID: {}, CVE ID: {}",
-                sa_id, cve_id
-            );
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_sa_cve(&row)))
     }
 
     /// 获取特定 SA 的所有 CVE 关联信息
@@ -330,14 +275,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let cve_affect = self.row_to_cve_affect(&row);
-            debug!("成功查询到 CVE 影响信息，ID: {}", id);
-            Ok(Some(cve_affect))
-        } else {
-            debug!("未找到 CVE 影响信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_cve_affect(&row)))
     }
 
     /// 根据 CVE ID 获取所有影响信息
@@ -385,14 +323,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let package_source_map = self.row_to_package_source_map(&row);
-            debug!("成功查询到包源码映射信息，ID: {}", id);
-            Ok(Some(package_source_map))
-        } else {
-            debug!("未找到包源码映射信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_package_source_map(&row)))
     }
 
     /// 根据包名获取包源码映射信息
@@ -452,14 +383,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let src_rpm_info = self.row_to_src_rpm_info(&row);
-            debug!("成功查询到源码包信息，ID: {}", id);
-            Ok(Some(src_rpm_info))
-        } else {
-            debug!("未找到源码包信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_src_rpm_info(&row)))
     }
 
     /// 根据包名获取源码包信息
@@ -508,14 +432,7 @@ impl CsafQuery {
             &[&id]
         ).await?;
 
-        if let Some(row) = row {
-            let rpm_info = self.row_to_rpm_info(&row);
-            debug!("成功查询到二进制包信息，ID: {}", id);
-            Ok(Some(rpm_info))
-        } else {
-            debug!("未找到二进制包信息，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_rpm_info(&row)))
     }
 
     /// 根据包名获取二进制包信息
@@ -567,14 +484,7 @@ impl CsafQuery {
             )
             .await?;
 
-        if let Some(row) = row {
-            let processed_file = self.row_to_processed_file(&row);
-            debug!("成功查询到已处理文件记录，ID: {}", id);
-            Ok(Some(processed_file))
-        } else {
-            debug!("未找到已处理文件记录，ID: {}", id);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_processed_file(&row)))
     }
 
     /// 根据文件名获取已处理文件记录
@@ -589,14 +499,7 @@ impl CsafQuery {
             &[&file_name]
         ).await?;
 
-        if let Some(row) = row {
-            let processed_file = self.row_to_processed_file(&row);
-            debug!("成功查询到已处理文件记录，文件名: {}", file_name);
-            Ok(Some(processed_file))
-        } else {
-            debug!("未找到已处理文件记录，文件名: {}", file_name);
-            Ok(None)
-        }
+        Ok(row.map(|row| self.row_to_processed_file(&row)))
     }
 
     /// 获取所有已处理文件记录
