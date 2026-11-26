@@ -287,8 +287,8 @@ async fn build_oval_criteria(
     // 存储最终生成的criteria
     let mut criteria = Criteria::new();
 
-    for pkg_string in sa.product_status.fixed.clone() {
-        if let Some((_os_full, pkg_name, evr_full, _os_name)) = parse_package_string(&pkg_string) {
+    for pkg_string in &sa.product_status.fixed {
+        if let Some((_os_full, pkg_name, evr_full, _os_name)) = parse_package_string(pkg_string) {
             debug!("处理软件包: {}, EVR: {}", pkg_name, evr_full);
             // 保存evr_full的克隆用于后续使用
             let evr_full_clone = evr_full.clone();
