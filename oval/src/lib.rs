@@ -170,8 +170,10 @@ impl OvalDefinitions {
         info!("清空所有OVAL定义内容");
         self.definitions.items.clear();
         self.tests.rpminfo_tests.clear();
+        self.tests.rpmverifyfile_tests.clear();
         self.objects.clear();
         self.states.rpminfo_states = None;
+        self.states.rpmverifyfile_states = None;
     }
 
     /// 将OVAL定义转换为XML字符串
@@ -1352,6 +1354,7 @@ impl Objects {
     pub fn clear(&mut self) {
         debug!("清空所有对象");
         self.rpm_info_objects.clear();
+        self.rpmverifyfile_objects.clear();
     }
 
     // 检查是否为空
