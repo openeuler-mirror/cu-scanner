@@ -525,82 +525,20 @@ pub fn parse_package_string(pkg_string: &str) -> Option<(String, String, String,
     let os_parts: Vec<&str> = parts[0].split('-').collect();
     let os_name = os_parts.first()?;
 
-    let pkg_version_tag = parts[1];
-    // 处理架构部分，获取不带架构的包名
-    let del_arch_pkg_name;
-    if let Some(pos) = pkg_version_tag.rfind('.') {
-        del_arch_pkg_name = &pkg_version_tag[..pos];
-    } else {
-        del_arch_pkg_name = pkg_version_tag;
-    }
-
-    // 使用类似Perl命令的策略解析包名
-    // 将包名按"-"分割成数组，然后取前(n-2)个元素作为包名（n是数组长度）
-    // 剩余的元素组合作为EVR
-    let parts_split: Vec<&str> = del_arch_pkg_name.split('-').collect();
-    if parts_split.len() >= 3 {
-        // 计算包名部分的长度（总长度-2）
-        let name_parts_count = parts_split.len() - 2;
-        if name_parts_count > 0 && name_parts_count < parts_split.len() {
-            // 包名是前name_parts_count个元素
-            let name = parts_split[..name_parts_count].join("-");
-            // EVR是剩余的元素
-            let evr = parts_split[name_parts_count..].join("-");
-
-            debug!(
-                "解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-                parts[0], name, evr, os_name
-            );
-            Some((
-                parts[0].to_string(),   // 操作系统完整名称
-                name,                   // 软件包名称
-                evr,                    // EVR (Version-Release)
-                (*os_name).to_string(), // 操作系统名称
-            ))
-        } else {
-            // 如果计算出的包名长度不合理，回退到原来的解析方法
-            let pkg_parts: Vec<&str> = pkg_version_tag.rsplitn(3, '-').collect();
-            if pkg_parts.len() < 3 {
-                warn!("软件包字符串解析失败，部分数量不足");
-                return None;
-            }
-
-            let version = pkg_parts[0];
-            let release = pkg_parts[1];
-            let evr = format!("{}-{}", version, release);
-            debug!(
-                "回退解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-                parts[0], pkg_parts[2], evr, os_name
-            );
-            Some((
-                parts[0].to_string(), // 直接使用parts[0]而不是os_full变量
-                pkg_parts[2].to_string(),
-                evr,
-                (*os_name).to_string(),
-            ))
-        }
-    } else {
-        // 如果分割后的部分少于3个，回退到原来的解析方法
-        let pkg_parts: Vec<&str> = pkg_version_tag.rsplitn(3, '-').collect();
-        if pkg_parts.len() < 3 {
-            warn!("软件包字符串解析失败，部分数量不足");
-            return None;
-        }
-
-        let version = pkg_parts[0];
-        let release = pkg_parts[1];
-        let evr = format!("{}-{}", version, release);
-        debug!(
-            "回退解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-            parts[0], pkg_parts[2], evr, os_name
-        );
-        Some((
-            parts[0].to_string(), // 直接使用parts[0]而不是os_full变量
-            pkg_parts[2].to_string(),
-            evr,
-            (*os_name).to_string(),
-        ))
-    }
+    // 先拆分 name-version-release，避免把包名或版本中的点误当作架构分隔符。
+    let mut fields = parts[1].rsplitn(3, '-');
+    let release_arch = fields.next()?;
+    let version = fields.next()?;
+    let name = fields.next()?;
+    let release = release_arch
+        .rsplit_once('.')
+        .map_or(release_arch, |(release, _arch)| release);
+    Some((
+        parts[0].to_string(),
+        name.to_string(),
+        format!("{}-{}", version, release),
+        (*os_name).to_string(),
+    ))
 }
 
 /// 填充definition
@@ -1093,8 +1031,12 @@ mod tests {
         assert!(result.is_some());
         let (_, pkg_name, evr, _) = result.unwrap();
         assert_eq!(pkg_name, "nginx");
-        // 注意：解析逻辑会将最后两个部分作为version-release，所以结果是 "1-1.20.1" 而不是 "1.20.1-1"
-        assert_eq!(evr, "1-1.20.1");
+        assert_eq!(evr, "1.20.1-1");
+
+        let (_, name, evr, _) =
+            parse_package_string("openEuler-20.03-LTS-SP4:python-tools-core-2.10-7").unwrap();
+        assert_eq!(name, "python-tools-core");
+        assert_eq!(evr, "2.10-7");
     }
 
     #[test]

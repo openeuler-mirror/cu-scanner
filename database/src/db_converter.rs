@@ -5,11 +5,12 @@
 use crate::{DatabaseIdGenerator, DatabaseManager};
 use chrono::{DateTime, Utc};
 use csaf::{CSAF, Vulnerabilitie};
-use log::{debug, error, info, warn};
+use log::{debug, error, info};
 use oval::{
     Affected, CVE, Criteria, Criterion, Definition, Metadata, ObjectReference, OvalDefinitions,
     RpmInfoObject, RpmInfoState, RpmInfoTest, StateReference,
 };
+use parser::parse_package_string;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -395,107 +396,4 @@ async fn build_oval_criteria(
         }
     }
     Ok((criteria, rpminfo_test, rpminfo_object, rpminfo_states))
-}
-
-/// 解析软件包字符串
-///
-/// # 参数
-///
-/// * `pkg_string` - 软件包字符串，格式为"os-name-os-version:package-name-version-release"
-///
-/// # 返回值
-///
-/// 返回Option<(String, String, String, String)>，包含：
-/// 1. 操作系统完整名称
-/// 2. 软件包名称
-/// 3. EVR (Epoch:Version-Release)
-/// 4. 操作系统名称
-///
-/// 如果解析失败则返回None
-fn parse_package_string(pkg_string: &str) -> Option<(String, String, String, String)> {
-    debug!("解析软件包字符串: {}", pkg_string);
-    let parts: Vec<&str> = pkg_string.split(':').collect();
-    if parts.len() != 2 {
-        warn!("软件包字符串格式不正确，期望2个部分，实际: {}", parts.len());
-        return None;
-    }
-    let os_parts: Vec<&str> = parts[0].split('-').collect();
-    let os_name = os_parts.first()?;
-
-    let pkg_version_tag = parts[1];
-    // 处理架构部分，获取不带架构的包名
-    let del_arch_pkg_name;
-    if let Some(pos) = pkg_version_tag.rfind('.') {
-        del_arch_pkg_name = &pkg_version_tag[..pos];
-    } else {
-        del_arch_pkg_name = pkg_version_tag;
-    }
-
-    // 使用类似Perl命令的策略解析包名
-    // 将包名按"-"分割成数组，然后取前(n-2)个元素作为包名（n是数组长度）
-    // 剩余的元素组合作为EVR
-    let parts_split: Vec<&str> = del_arch_pkg_name.split('-').collect();
-    if parts_split.len() >= 3 {
-        // 计算包名部分的长度（总长度-2）
-        let name_parts_count = parts_split.len() - 2;
-        if name_parts_count > 0 && name_parts_count < parts_split.len() {
-            // 包名是前name_parts_count个元素
-            let name = parts_split[..name_parts_count].join("-");
-            // EVR是剩余的元素
-            let evr = parts_split[name_parts_count..].join("-");
-
-            debug!(
-                "解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-                parts[0], name, evr, os_name
-            );
-            Some((
-                parts[0].to_string(),   // 操作系统完整名称
-                name,                   // 软件包名称
-                evr,                    // EVR (Version-Release)
-                (*os_name).to_string(), // 操作系统名称
-            ))
-        } else {
-            // 如果计算出的包名长度不合理，回退到原来的解析方法
-            let pkg_parts: Vec<&str> = pkg_version_tag.rsplitn(3, '-').collect();
-            if pkg_parts.len() < 3 {
-                warn!("软件包字符串解析失败，部分数量不足");
-                return None;
-            }
-
-            let version = pkg_parts[0];
-            let release = pkg_parts[1];
-            let evr = format!("{}-{}", version, release);
-            debug!(
-                "回退解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-                parts[0], pkg_parts[2], evr, os_name
-            );
-            Some((
-                parts[0].to_string(), // 直接使用parts[0]而不是os_full变量
-                pkg_parts[2].to_string(),
-                evr,
-                (*os_name).to_string(),
-            ))
-        }
-    } else {
-        // 如果分割后的部分少于3个，回退到原来的解析方法
-        let pkg_parts: Vec<&str> = pkg_version_tag.rsplitn(3, '-').collect();
-        if pkg_parts.len() < 3 {
-            warn!("软件包字符串解析失败，部分数量不足");
-            return None;
-        }
-
-        let version = pkg_parts[0];
-        let release = pkg_parts[1];
-        let evr = format!("{}-{}", version, release);
-        debug!(
-            "回退解析结果 - OS完整名: {}, 包名: {}, EVR: {}, OS名: {}",
-            parts[0], pkg_parts[2], evr, os_name
-        );
-        Some((
-            parts[0].to_string(), // 直接使用parts[0]而不是os_full变量
-            pkg_parts[2].to_string(),
-            evr,
-            (*os_name).to_string(),
-        ))
-    }
 }
